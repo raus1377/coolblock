@@ -1,0 +1,89 @@
+{
+ "total": 190.492,
+ "scenes": [
+  {
+   "id": "title",
+   "start": 0.0,
+   "dur": 13.844,
+   "speechStart": 1.5,
+   "speechDur": 11.544
+  },
+  {
+   "id": "problem",
+   "start": 13.844,
+   "dur": 16.044,
+   "speechStart": 0.7,
+   "speechDur": 14.544
+  },
+  {
+   "id": "intro",
+   "start": 29.888,
+   "dur": 13.956,
+   "speechStart": 0.7,
+   "speechDur": 12.456
+  },
+  {
+   "id": "shadows",
+   "start": 43.844,
+   "dur": 14.484,
+   "speechStart": 0.7,
+   "speechDur": 12.984
+  },
+  {
+   "id": "feel",
+   "start": 58.328,
+   "dur": 20.412,
+   "speechStart": 0.7,
+   "speechDur": 18.912
+  },
+  {
+   "id": "model",
+   "start": 78.74,
+   "dur": 24.876,
+   "speechStart": 0.7,
+   "speechDur": 23.376
+  },
+  {
+   "id": "trees",
+   "start": 103.616,
+   "dur": 11.268,
+   "speechStart": 0.7,
+   "speechDur": 9.768
+  },
+  {
+   "id": "pave",
+   "start": 114.884,
+   "dur": 19.212,
+   "speechStart": 0.7,
+   "speechDur": 17.712
+  },
+  {
+   "id": "optimize",
+   "start": 134.096,
+   "dur": 17.772,
+   "speechStart": 0.7,
+   "speechDur": 16.272
+  },
+  {
+   "id": "climate",
+   "start": 151.868,
+   "dur": 8.892,
+   "speechStart": 0.7,
+   "speechDur": 7.392
+  },
+  {
+   "id": "summary",
+   "start": 160.76,
+   "dur": 22.14,
+   "speechStart": 0.7,
+   "speechDur": 20.64
+  },
+  {
+   "id": "close",
+   "start": 182.9,
+   "dur": 7.592,
+   "speechStart": 0.7,
+   "speechDur": 4.392
+  }
+ ]
+}

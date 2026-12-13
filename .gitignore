@@ -1,0 +1,8 @@
+# local working files
+SUBMISSION.md
+*.mp4
+video/audio/
+video/narration.wav
+video/stills*/
+video/rects.py
+video/__pycache__/

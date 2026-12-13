@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CoolBlock — demo video</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#000;overflow:hidden}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#0c0f13;color:#eef0f3;
+    font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+  #appwrap{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+  #app{border:0;width:1536px;height:1320px;display:block;background:#101318}
+  #dim{position:absolute;inset:0;background:#07090c;pointer-events:none}
+  .slide{position:absolute;inset:0;opacity:0;pointer-events:none}
+  canvas.bg{position:absolute;inset:0}
+  .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .logo{font-size:150px;font-weight:700;letter-spacing:-3px;line-height:1}
+  .logo b{color:#ff8a3d;font-weight:700}
+  .sub{font-size:40px;color:#c4cad3;margin-top:22px}
+  .kicker{font-size:28px;color:#ff8a3d;margin-bottom:26px;font-weight:600}
+  h2{font-size:64px;margin:0 0 40px;font-weight:700;letter-spacing:-1px}
+  .two{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+  .street{width:520px;text-align:center}
+  .street .bar{height:420px;width:150px;margin:0 auto 22px;border-radius:14px;background:#1b2028;position:relative;overflow:hidden}
+  .street .fill{position:absolute;left:0;right:0;bottom:0;border-radius:14px}
+  .street .v{font-size:76px;font-weight:700}
+  .street .l{font-size:30px;color:#aab2bd}
+  .bul{font-size:40px;color:#dfe3e8;margin:14px 0;opacity:0}
+  .bul.x::before{content:"✕";color:#ff5d5d;margin-right:22px;font-weight:700}
+  #cursor{position:absolute;left:0;top:0;width:40px;height:40px;pointer-events:none;opacity:0;z-index:20;filter:drop-shadow(0 3px 6px #000a)}
+  #caption{position:absolute;left:70px;bottom:70px;background:#0b0d10e8;border-left:6px solid #ff8a3d;padding:18px 28px;
+    font-size:34px;font-weight:600;border-radius:0 10px 10px 0;opacity:0;z-index:15;max-width:1300px}
+  #caption small{display:block;font-size:24px;color:#aab2bd;font-weight:400;margin-top:4px}
+  .callout{position:absolute;z-index:16;background:#0b0d10f0;border:3px solid #ff8a3d;border-radius:14px;padding:12px 22px;
+    font-size:30px;opacity:0;white-space:nowrap;transform:translate(-50%,-115%)}
+  .callout b{font-size:56px;display:block;line-height:1.05}
+  .callout.cool{border-color:#4fb3ff}
+  .callout.bad{border-color:#ff5d5d}
+  .callout.good{border-color:#5fd38a}
+  #mark{position:absolute;right:40px;top:30px;font-size:30px;font-weight:700;opacity:0;z-index:15;background:#0b0d10cc;padding:6px 16px;border-radius:10px}
+  #mark b{color:#ff8a3d}
+  #bar{position:absolute;left:0;bottom:0;height:6px;background:#ff8a3d;z-index:30}
+  /* model diagram */
+  #diag svg{width:1600px;height:760px}
+  #diag text{font-family:inherit;fill:#e8eaed}
+  .grid3{display:grid;grid-template-columns:repeat(3,420px);gap:30px;margin-top:10px}
+  .stat{background:#161a21;border:1px solid #2a303a;border-radius:18px;padding:28px 30px;text-align:left;opacity:0}
+  .stat b{font-size:72px;display:block;color:#ff8a3d;line-height:1.05}
+  .stat span{font-size:28px;color:#c4cad3}
+  .cols{display:flex;gap:90px;text-align:left;margin-top:40px}
+  .cols h3{font-size:30px;color:#ff8a3d;margin:0 0 12px}
+  .cols li{font-size:28px;color:#d4d9df;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="appwrap"><iframe id="app" src="../index.html" scrolling="no"></iframe></div>
+  <div id="dim" style="opacity:0"></div>
+  <div id="mark"><b>Cool</b>Block</div>
+
+  <!-- title -->
+  <div class="slide" id="s-title">
+    <canvas class="bg" id="heatbg" width="1920" height="1080"></canvas>
+    <div class="center">
+      <div class="kicker">STEM for Tomorrow 2026</div>
+      <div class="logo" id="logo"><b>Cool</b>Block</div>
+      <div class="sub" id="tsub">An urban heat island sandbox: see how hot a street feels, then fix it</div>
+    </div>
+  </div>
+
+  <!-- problem -->
+  <div class="slide" id="s-problem">
+    <div class="center" style="flex-direction:row;gap:140px">
+      <div class="two">
+        <div class="street"><div class="bar"><div class="fill" id="pf1" style="background:linear-gradient(#ff5d5d,#ff8a3d)"></div></div>
+          <div class="v" id="pv1">53 °C</div><div class="l">Sunlit road, 3 p.m.</div></div>
+        <div class="street"><div class="bar"><div class="fill" id="pf2" style="background:linear-gradient(#ffb86b,#4fb3ff)"></div></div>
+          <div class="v" id="pv2">46 °C</div><div class="l">Under a tree, a few steps away</div></div>
+      </div>
+      <div style="text-align:left;width:700px">
+        <h2>Same block. Same air.<br>Different heat.</h2>
+        <div class="bul x">Street-level heat tools are expensive</div>
+        <div class="bul x">Slow to run</div>
+        <div class="bul x">Need GIS experts</div>
+        <div class="bul x">Popular fixes can backfire</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- model diagram -->
+  <div class="slide" id="s-model">
+    <div class="center" id="diag">
+      <h2 style="margin-bottom:10px">Surface energy balance, every cell, every 150 s</h2>
+      <svg viewBox="0 0 1600 760" id="dsvg"></svg>
+    </div>
+  </div>
+
+  <!-- summary -->
+  <div class="slide" id="s-summary">
+    <div class="center">
+      <h2>What CoolBlock is</h2>
+      <div class="grid3" id="sgrid"></div>
+      <div class="cols" id="scols">
+        <div><h3>Honest limits</h3><ul><li>Uniform wind, simplified walls</li><li>Planning sketch, not airflow modelling</li><li>Rough cost estimates</li></ul></div>
+        <div><h3>Next</h3><ul><li>Real wind and humidity</li><li>OpenStreetMap buildings</li><li>Real heatwave weather records</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- close -->
+  <div class="slide" id="s-close">
+    <canvas class="bg" id="heatbg2" width="1920" height="1080"></canvas>
+    <div class="center">
+      <div class="logo"><b>Cool</b>Block</div>
+      <div class="sub">Find the coolest way to cool a city.</div>
+      <div class="sub" style="font-size:32px;color:#ff8a3d;margin-top:40px">github.com/raus1377/coolblock</div>
+      <div class="sub" style="font-size:26px;margin-top:14px">One HTML file · vanilla JavaScript · no libraries · works offline</div>
+    </div>
+  </div>
+
+  <div id="caption"></div>
+  <div class="callout" id="c1"></div>
+  <div class="callout" id="c2"></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M3 2 L3 20 L8 15 L11.5 22 L14.5 20.6 L11 13.8 L18 13.8 Z" fill="#fff" stroke="#000" stroke-width="1.4"/></svg>
+  <div id="bar"></div>
+</div>
+
+<script>
+"use strict";
+{
+const $=id=>document.getElementById(id);
+const frame=$('app'),wrap=$('appwrap');
+let A,X,TL,MAPR;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=t=>{t=clamp(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const fade=(lt,dur,i=0.5,o=0.5)=>clamp(Math.min(lt/i,(dur-lt)/o));
+const W=40,H=28;
+
+// ---- camera: focus point in iframe coords + zoom ----
+const cam={cx:768,cy:432,z:1};
+function applyCam(){const k=1.25*cam.z;wrap.style.transform=`translate(960px,540px) scale(${k}) translate(${-cam.cx}px,${-cam.cy}px)`;}
+function toStage(ix,iy){const k=1.25*cam.z;return [(ix-cam.cx)*k+960,(iy-cam.cy)*k+540];}
+function camKeys(u,keys){ // keys: [[u,cx,cy,z],...]
+  let a=keys[0],b=keys[keys.length-1];
+  for(let i=0;i<keys.length-1;i++)if(u>=keys[i][0]&&u<=keys[i+1][0]){a=keys[i];b=keys[i+1];break;}
+  if(u<keys[0][0]){a=b=keys[0];} if(u>b[0]){a=b;}
+  const t=a===b?0:ease((u-a[0])/(b[0]-a[0]));
+  cam.cx=lerp(a[1],b[1],t);cam.cy=lerp(a[2],b[2],t);cam.z=lerp(a[3],b[3],t);applyCam();
+}
+const cell=(x,y)=>[MAPR.left+(x+.5)*MAPR.width/W,MAPR.top+(y+.5)*MAPR.height/H];
+function elRect(id){return A.document.getElementById(id).getBoundingClientRect();}
+
+// ---- app helpers ----
+function setView(v){X(`S.view='${v}';document.querySelector('#views input[value=${v}]').checked=true`);}
+function setSlot(s){X(`S.slot=${s};document.getElementById('hour').value=${s}`);}
+const refresh=()=>X('refresh()');
+function hover(x,y){const [ex,ey]=cell(x,y);const m=A.document.getElementById('map');
+  m.dispatchEvent(new A.MouseEvent('mousemove',{clientX:ex,clientY:ey,bubbles:true}));}
+const hideTip=()=>{A.document.getElementById('tip').style.display='none';};
+function cursorAt(ix,iy,op=1){const [sx,sy]=toStage(ix,iy);const c=$('cursor');c.style.opacity=op;c.style.transform=`translate(${sx-6}px,${sy-4}px)`;}
+function callout(id,html,ix,iy,cls,op){const c=$(id);c.className='callout '+(cls||'');c.innerHTML=html;const [sx,sy]=toStage(ix,iy);
+  c.style.left=sx+'px';c.style.top=sy+'px';c.style.opacity=op;}
+function caption(html,op){const c=$('caption');if(c.innerHTML!==html)c.innerHTML=html;c.style.opacity=op;}
+function hideOverlays(){['c1','c2'].forEach(i=>$(i).style.opacity=0);$('cursor').style.opacity=0;}
+
+// ---- animated heat background ----
+const STOPS=[[49,54,149],[69,117,180],[116,173,209],[171,217,233],[254,224,144],[253,174,97],[244,109,67],[215,48,39],[165,0,38]];
+function heatColor(v){v=clamp(v)*(STOPS.length-1);const i=Math.min(STOPS.length-2,Math.floor(v)),f=v-i,a=STOPS[i],b=STOPS[i+1];
+  return `rgb(${a.map((x,k)=>Math.round(x+(b[k]-x)*f)).join(',')})`;}
+function heatBg(id,t,alpha){const c=$(id).getContext('2d');c.fillStyle='#0c0f13';c.fillRect(0,0,1920,1080);c.globalAlpha=alpha;
+  const S=48;for(let y=0;y<1080/S+1;y++)for(let x=0;x<1920/S+1;x++){
+    const v=.5+.25*Math.sin(x*.31+t*.9)+.2*Math.cos(y*.37-t*.7)+.12*Math.sin((x+y)*.17+t*1.3);
+    c.fillStyle=heatColor(v);c.fillRect(x*S+1,y*S+1,S-2,S-2);}
+  c.globalAlpha=1;const g=c.createRadialGradient(960,540,100,960,540,1100);g.addColorStop(0,'rgba(12,15,19,.92)');g.addColorStop(1,'rgba(12,15,19,.55)');
+  c.fillStyle=g;c.fillRect(0,0,1920,1080);}
+
+// ---- model diagram ----
+const DIAG=[
+  {t:'Sunlight × (1 − albedo)',x1:290,y1:110,x2:470,y2:480,col:'#ffd23f',tx:40,ty:420,a:'start'},
+  {t:'Longwave from sky & walls',x1:640,y1:90,x2:640,y2:480,col:'#b48cff',tx:660,ty:150,a:'start'},
+  {t:'Emitted heat  εσT⁴',x1:900,y1:480,x2:900,y2:260,col:'#ff5d5d',tx:918,ty:320,a:'start'},
+  {t:'Carried off by air',x1:1050,y1:480,x2:1230,y2:250,col:'#9aa3ad',tx:1245,ty:250,a:'start'},
+  {t:'Evaporation',x1:1220,y1:485,x2:1380,y2:380,col:'#4fb3ff',tx:1392,ty:385,a:'start'},
+  {t:'Stored in the ground',x1:640,y1:560,x2:640,y2:700,col:'#ff8a3d',tx:660,ty:640,a:'start'},
+];
+function drawDiag(u){
+  let s=`<defs>${DIAG.map((d,i)=>`<marker id="m${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${d.col}"/></marker>`).join('')}</defs>`;
+  s+=`<rect x="150" y="490" width="1300" height="60" rx="8" fill="#3a3c44"/><text x="800" y="530" text-anchor="middle" font-size="28" fill="#cfd3d8">surface skin</text>`;
+  s+=`<rect x="150" y="550" width="1300" height="170" rx="8" fill="#2a221d"/><text x="1060" y="690" font-size="26" fill="#d9b9a3">deep ground layer (heat store)</text>`;
+  s+=`<circle cx="240" cy="70" r="46" fill="#ffd23f"/>`;
+  DIAG.forEach((d,i)=>{const p=clamp((u-i*0.1)/0.12);if(p<=0)return;
+    const x2=lerp(d.x1,d.x2,p),y2=lerp(d.y1,d.y2,p);
+    s+=`<line x1="${d.x1}" y1="${d.y1}" x2="${x2}" y2="${y2}" stroke="${d.col}" stroke-width="10" marker-end="url(#m${i})" opacity="${p}"/>`;
+    s+=`<text x="${d.tx}" y="${d.ty}" font-size="30" font-weight="600" fill="${d.col}" opacity="${p}" text-anchor="${d.a}">${d.t}</text>`;});
+  $('dsvg').innerHTML=s;
+}
+
+// ---- scene state ----
+const ST={};
+const LOT=[];for(let y=12;y<=17;y++)for(let x=16;x<=26;x++)LOT.push([x,y]);
+const LOT_TREES=LOT.filter(([x,y])=>x%3===1&&y%3===0);
+function lotExp(res){const N=W*H;let s=0;for(const [x,y] of LOT)s+=res.cellExp[y*W+x];return s/LOT.length;}
+function lotMean(res,slot,key){let s=0;for(const [x,y] of LOT)s+=res.frames[slot][key][y*W+x];return s/LOT.length;}
+
+const SCENES={
+ title:{enter(){X(`preset('downtown');S.base=null;run();setBaseline();`);setView('feel');setSlot(60);refresh();},
+   frame(lt,d){$('s-title').style.opacity=fade(lt,d,0.01,0.8);heatBg('heatbg',lt,0.55);
+     const p=ease(lt/1.6);$('logo').style.transform=`scale(${0.85+0.15*p})`;$('logo').style.opacity=p;
+     $('tsub').style.opacity=ease((lt-1.2)/1);}},
+ problem:{enter(){const r=X('S.res');ST.road=r.frames[60].feel[9*W+5];ST.tree=r.frames[60].feel[23*W+3];
+     $('pv1').textContent=ST.road.toFixed(0)+' °C';$('pv2').textContent=ST.tree.toFixed(0)+' °C';},
+   frame(lt,d){$('s-problem').style.opacity=fade(lt,d,0.6,0.7);
+     $('pf1').style.height=(ease((lt-0.5)/1.5)*(ST.road-20)/40*100)+'%';
+     $('pf2').style.height=(ease((lt-0.9)/1.5)*(ST.tree-20)/40*100)+'%';
+     document.querySelectorAll('#s-problem .bul').forEach((b,i)=>{const s=[5.5,7.2,8.4,10.6][i];b.style.opacity=ease((lt-s)/0.5);b.style.transform=`translateX(${(1-ease((lt-s)/0.5))*30}px)`;});}},
+ intro:{enter(){setView('mat');setSlot(60);refresh();},
+   frame(lt,d,u){$('dim').style.opacity=1-ease(lt/1.2);$('mark').style.opacity=ease(lt/1.2);
+     camKeys(u,[[0,768,560,1],[1,768,560,1]]);
+     caption('Typical downtown · New Delhi · late-May heatwave<small>40 × 28 cells of 5 m · air peaks at 43 °C</small>',fade(lt,d,0.8,0.5)*ease((lt-2)/0.8));}},
+ shadows:{enter(){setView('mat');},
+   frame(lt,d,u){camKeys(u,[[0,768,560,1],[0.15,384,487,1.55],[1,384,487,1.55]]);
+     const s=Math.round(lerp(24,76,clamp((lt-0.8)/(d-1.6))));setSlot(s);refresh();
+     caption('Real sun path + shadow ray-casting<small>every cell, every 15 minutes · trees pass 20 % of sunlight</small>',fade(lt,d,0.6,0.5));}},
+ feel:{enter(){setView('feel');setSlot(60);refresh();},
+   frame(lt,d,u){camKeys(u,[[0,384,487,1.55],[1,384,487,1.55]]);
+     const road=cell(5,9),tree=cell(3,23);const fr=X('S.res.frames[60]');
+     const t1=7.5,t2=13.5;
+     if(lt<4){hideTip();cursorAt(...road,0);}
+     else if(lt<t2-1){const p=ease((lt-4)/1.2);cursorAt(lerp(road[0]+260,road[0],p),lerp(road[1]+200,road[1],p),1);if(p>=1)hover(5,9);}
+     else{const p=ease((lt-(t2-1))/1.2);cursorAt(lerp(road[0],tree[0],p),lerp(road[1],tree[1],p),1);if(p>=1)hover(3,23);else hideTip();}
+     callout('c1',`<b>${fr.feel[9*W+5].toFixed(0)} °C</b>feels like · sunlit road`,road[0],road[1]-10,'bad',lt>=t1?fade(lt-t1,d-t1,0.4,0.4):0);
+     callout('c2',`<b>${fr.feel[23*W+3].toFixed(0)} °C</b>under a tree`,tree[0]+40,tree[1]-150,'cool',lt>=t2+0.4?fade(lt-t2-0.4,d-t2-0.4,0.4,0.4):0);
+     caption('Feels-like temperature for a person walking there<small>surface energy balance → mean radiant temperature → UTCI-style index</small>',fade(lt,d,0.6,0.5)*(lt<6.5?1:0.0)+0);
+     if(lt>d-0.3)hideTip();}},
+ model:{enter(){hideOverlays();hideTip();},
+   frame(lt,d,u){const split=d*0.58;
+     const pd=lt<split?fade(lt,split,0.6,0.6):0;$('s-model').style.opacity=pd;$('dim').style.opacity=pd*0.94;
+     if(lt<split){drawDiag(clamp((lt-0.6)/(split-2.5))*0.65+0.05);$('c1').style.opacity=0;$('c2').style.opacity=0;caption('',0);}
+     else{if(!ST.night){setView('surf');setSlot(16);refresh();ST.night=1;}
+       camKeys(1,[[0,384,487,1.55]]);const fr=X('S.res.frames[16]');const lt2=lt-split;
+       const r=cell(5,9),g=cell(1,22);
+       callout('c1',`<b>${fr.Ts[9*W+5].toFixed(1)} °C</b>road at 4 a.m.`,r[0],r[1]-10,'bad',fade(lt2,d-split,0.5,0.4)*ease((lt2-1.5)/0.4));
+       callout('c2',`<b>${fr.Ts[22*W+1].toFixed(1)} °C</b>grass · air is ${fr.Ta.toFixed(1)} °C`,g[0]+120,g[1]-10,'cool',fade(lt2,d-split,0.5,0.4)*ease((lt2-4.5)/0.4));
+       caption('Surface temperature at 4 a.m.<small>street canyons see less sky, so they lose less heat at night</small>',fade(lt2,d-split,0.6,0.5));}}},
+ trees:{enter(){ST.night=0;setView('feel');setSlot(60);X('selectTool(TREE)');refresh();ST.base=X('S.base');ST.ran=0;hideOverlays();},
+   frame(lt,d,u){camKeys(u,[[0,384,487,1.55],[0.12,411,500,2.1],[1,411,500,2.1]]);
+     const n=LOT_TREES.length,p0=1.6,p1=5.2;
+     const k=Math.floor(clamp((lt-p0)/(p1-p0))*n+ (lt>=p1?1:0));
+     for(let i=0;i<Math.min(k,n);i++){const [x,y]=LOT_TREES[i];X(`S.grid[${y*W+x}]=TREE`);}
+     if(lt>p0-1&&lt<p1+0.6){const idx=Math.min(n-1,Math.max(0,Math.floor((lt-p0)/(p1-p0)*n)));const tgt=cell(...LOT_TREES[idx]);
+       const prev=idx>0?cell(...LOT_TREES[idx-1]):[tgt[0]+200,tgt[1]+150];const q=ease(((lt-p0)/(p1-p0)*n)-idx);
+       cursorAt(lerp(prev[0],tgt[0],lt<p0?0:q),lerp(prev[1],tgt[1],lt<p0?0:q),1);} else $('cursor').style.opacity=0;
+     if(lt>=p1+0.3&&!ST.ran){X('run()');ST.ran=1;} else X('draw()');
+     if(ST.ran){const r=X('S.res');const red=100*(1-lotExp(r)/lotExp(ST.base));ST.treeRed=red;
+       const c=cell(21,12);callout('c1',`<b>−${red.toFixed(0)} %</b>heat stress in the lot · 8 trees · $4,000`,c[0],c[1]-14,'good',fade(lt-p1-0.6,d-p1-0.6,0.4,0.4));}
+     caption('Experiment 1: plant 8 trees in the parking lot',fade(lt,d,0.5,0.5));}},
+ pave:{enter(){X(`S.grid.set(S.baseGrid);S.hgt.set(S.baseHgt);S.res=S.base;selectTool(COOLPAVE)`);setView('feel');refresh();ST.ran=0;ST.surf=0;hideOverlays();},
+   frame(lt,d,u){camKeys(u,[[0,411,500,2.1],[1,411,500,2.1]]);
+     const p0=1.8,p1=5.4,rows=6;
+     const prog=clamp((lt-p0)/(p1-p0));const done=Math.floor(prog*LOT.length);
+     for(let i=0;i<done;i++){const [x,y]=LOT[i];X(`S.grid[${y*W+x}]=COOLPAVE`);}
+     if(lt>p0-0.8&&lt<p1+0.5){const i=Math.min(LOT.length-1,done);const c=cell(...LOT[i]);cursorAt(c[0],c[1],1);} else $('cursor').style.opacity=0;
+     if(lt>=p1+0.2&&!ST.ran){X('run()');ST.ran=1;} else if(!ST.ran)X('draw()');
+     const sw=d*0.56;
+     if(ST.ran){const r=X('S.res'),b=X('S.base');
+       if(lt<sw){if(!ST.surf){setView('surf');refresh();ST.surf=1;}
+         const dT=lotMean(r,60,'Ts')-lotMean(b,60,'Ts');const c=cell(21,12);
+         callout('c1',`<b>${dT.toFixed(1)} °C</b>surface temperature at 3 p.m.`,c[0],c[1]-14,'cool',fade(lt-p1-0.6,sw-p1-0.6,0.4,0.3));$('c2').style.opacity=0;}
+       else{if(ST.surf===1){setView('feel');refresh();ST.surf=2;}
+         const inc=100*(lotExp(r)/lotExp(b)-1);ST.paveInc=inc;const c=cell(21,12);$('c1').style.opacity=0;
+         callout('c2',`<b>+${inc.toFixed(0)} %</b>heat stress for people · reflected sunlight`,c[0],c[1]-14,'bad',fade(lt-sw,d-sw,0.4,0.4));}}
+     caption(lt<sw?'Experiment 2: reflective cool pavement over the whole lot':'Cooler ground, hotter people',fade(lt,d,0.5,0.5)*(Math.abs(lt-sw)<0.3?0:1));}},
+ optimize:{async enter(){hideOverlays();X(`S.grid.set(S.baseGrid);S.hgt.set(S.baseHgt);S.res=S.base;`);setView('feel');setSlot(60);
+     A.document.getElementById('budget').value=6000;
+     const g0=Array.from(X('S.grid'));await A.optimize();
+     ST.log=A.document.getElementById('log').innerHTML.split('<br>').filter(Boolean);
+     const g1=Array.from(X('S.grid'));ST.placed=[];g1.forEach((m,i)=>{if(m!==g0[i])ST.placed.push([i,m]);});
+     ST.final=X('S.res');
+     // local reduction around placed trees
+     const near=new Set();ST.placed.forEach(([i])=>{const x=i%W,y=(i/W)|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H)near.add(yy*W+xx);}});
+     const MAT=X('MAT'),base=X('S.base');const nc=[...near].filter(i=>MAT[g0[i]].walk);
+     ST.localRed=100*(1-nc.reduce((a,i)=>a+ST.final.cellExp[i],0)/nc.reduce((a,i)=>a+base.cellExp[i],0));
+     ST.spent=ST.placed.length*500;
+     X(`S.grid.set(S.baseGrid);S.res=S.base;`);A.document.getElementById('log').innerHTML='';refresh();ST.shown=-1;},
+   frame(lt,d,u){
+     const opt=elRect('optimize'),mp=MAPR;
+     camKeys(u,[[0,411,500,2.1],[0.12,762,712,0.9],[1,762,712,0.9]]);
+     const p0=4.5,p1=d-5.5,n=ST.placed.length;
+     const k=Math.floor(clamp((lt-p0)/(p1-p0))*n+(lt>=p1?1:0));
+     if(lt<p0){const p=ease((lt-1.8)/1.2);cursorAt(lerp(opt.left-200,opt.left+opt.width/2,p),lerp(opt.top+200,opt.top+opt.height/2,p),lt>1.8?1:0);}
+     else $('cursor').style.opacity=0;
+     if(k!==ST.shown){ST.shown=k;
+       X(`S.grid.set(S.baseGrid)`);for(let i=0;i<Math.min(k,n);i++)X(`S.grid[${ST.placed[i][0]}]=${ST.placed[i][1]}`);
+       const lines=[ST.log[0],...ST.log.slice(1,1+Math.min(k,n))];if(k>n)lines.push(ST.log[ST.log.length-1]);
+       const L=A.document.getElementById('log');L.innerHTML=lines.join('<br>')+'<br>';L.scrollTop=1e9;
+       const pr=A.document.getElementById('prog');pr.style.display=k<=n&&lt>=p0?'block':'none';pr.value=Math.min(1,k/n);
+       if(k>n){X("S").res=ST.final;}
+       X('draw()');X('stats()');}
+     const c=[mp.left+mp.width*0.62,mp.top+mp.height*0.36];
+     callout('c1',`<b>−${ST.localRed.toFixed(0)} %</b>heat stress near the new trees · ${n} trees · $${ST.spent.toLocaleString()}`,c[0],c[1],'good',lt>p1+0.5?fade(lt-p1-0.5,d-p1-0.5,0.4,0.4):0);
+     caption('Optimizer: best heat-stress cut per dollar<small>every candidate is tested with a full simulated day</small>',fade(lt,Math.min(d,p0+2),0.5,0.5));}},
+ climate:{enter(){hideOverlays();X(`S.grid.set(S.baseGrid);S.hgt.set(S.baseHgt);S.res=S.base;refresh()`);ST.b0=X('S.base').exposure;ST.ran=0;},
+   frame(lt,d,u){const ch=elRect('chart');camKeys(u,[[0,762,712,0.9],[0.2,1150,537,1.25],[1,1150,537,1.25]]);
+     if(lt>1.8&&!ST.ran){X(`S.dT=2;document.getElementById('dT').value=2;document.getElementById('dTLbl').textContent='+2 °C';run()`);ST.ran=1;}
+     const sl=elRect('dT');if(lt<1.8){const p=ease((lt-0.6)/1);cursorAt(lerp(sl.left,sl.left+sl.width/2,p),sl.top+sl.height/2,lt>0.6?1:0);}else $('cursor').style.opacity=0;
+     if(ST.ran){const inc=100*(X('S.res').exposure/ST.b0-1);
+       callout('c1',`<b>+${inc.toFixed(0)} %</b>heat stress across the block`,ch.left+ch.width/2,ch.top+40,'bad',fade(lt-2.2,d-2.2,0.4,0.4));}
+     caption('Climate warming: +2 °C',fade(lt,d,0.5,0.5));}},
+ summary:{enter(){hideOverlays();
+     const items=[['6','cities on real heatwave days'],['9','materials to paint'],['5','map views'],['1','HTML file · no libraries'],['~50 ms','per simulated day'],['0','installs · works offline']];
+     $('sgrid').innerHTML=items.map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');},
+   frame(lt,d){const o=fade(lt,d,0.6,0.6);$('s-summary').style.opacity=o;$('dim').style.opacity=o*0.96;caption('',0);$('mark').style.opacity=1-o;
+     document.querySelectorAll('#sgrid .stat').forEach((s,i)=>{const p=ease((lt-0.8-i*0.45)/0.5);s.style.opacity=p;s.style.transform=`translateY(${(1-p)*20}px)`;});
+     $('scols').style.opacity=ease((lt-11)/0.8);}},
+ close:{enter(){},frame(lt,d){$('s-close').style.opacity=fade(lt,d,0.6,0.01);heatBg('heatbg2',lt+5,0.5);}},
+};
+
+let cur=null,curStart=0;
+async function seek(t){
+  const sc=TL.scenes.find(s=>t>=s.start&&t<s.start+s.dur)||TL.scenes[TL.scenes.length-1];
+  if(cur!==sc.id){
+    ['s-title','s-problem','s-model','s-summary','s-close'].forEach(i=>$(i).style.opacity=0);
+    cur=sc.id;await SCENES[sc.id].enter();
+  }
+  const lt=t-sc.start;SCENES[sc.id].frame(lt,sc.dur,lt/sc.dur);
+  $('bar').style.width=(100*t/TL.total)+'%';
+  if(['title','problem'].includes(sc.id)){$('dim').style.opacity=1;}
+  return true;
+}
+
+async function init(){
+  TL=await (await fetch('timeline.json')).json();
+  await new Promise(r=>{if(frame.contentDocument&&frame.contentDocument.readyState==='complete'&&frame.contentWindow.S!==undefined)r();else frame.onload=r;});
+  A=frame.contentWindow;X=s=>A.eval(s);
+  const st=A.document.createElement('style');
+  st.textContent='details{display:none!important}body{overflow:hidden}#tip{font-size:14px!important}';
+  A.document.head.appendChild(st);
+  await new Promise(r=>setTimeout(r,300));
+  MAPR=A.document.getElementById('map').getBoundingClientRect();
+  $('dim').style.opacity=1;applyCam();
+  window.TL=TL;window.seek=seek;window.ready=true;
+}
+init();
+// preview mode: ?play plays in real time with the audio
+if(location.search.includes('play')){const au=new Audio('narration.wav');
+  const go=async()=>{while(!window.ready)await new Promise(r=>setTimeout(r,50));au.play();const t0=performance.now();
+    const loop=async()=>{const t=(performance.now()-t0)/1000;if(t<TL.total){await seek(t);requestAnimationFrame(loop);}};loop();};
+  document.addEventListener('click',go,{once:true});}
+}
+</script>
+</body>
+</html>
