@@ -14,6 +14,13 @@ Extreme heat kills more people than any other weather hazard. Inside a city, two
 - **Demo video:** *(link added after upload)*
 - **Run locally:** open `index.html` in any modern browser. There is no build step, nothing to install and no network access needed.
 
+## Screenshots
+
+![Feels-like map](gallery/05.jpg)
+![Cool pavement trade-off](gallery/10.jpg)
+
+More in [`gallery/`](gallery/).
+
 ## What it does
 
 - **Paint** 9 materials on a 40 × 28 grid of 5 m cells: road, parking, sidewalk, grass, tree, water, building, cool-roof building and cool pavement. Building height is adjustable.

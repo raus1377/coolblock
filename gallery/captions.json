@@ -1,0 +1,15 @@
+[
+ "CoolBlock: an urban heat island sandbox that runs in any browser",
+ "Same block, same air: about 53 °C feels-like in the sun vs 46 °C under a tree",
+ "A typical downtown block in New Delhi on a late-May heatwave day",
+ "Real sun path and shadow ray-casting from every 5 m cell, every 15 minutes",
+ "Feels-like temperature for pedestrians, with a hover readout for any cell",
+ "Two-layer surface energy balance solved for every cell every 150 s",
+ "Night heat: at 4 a.m. the road is still 3.5 °C above the air, while grass is below it",
+ "Experiment 1: 8 trees in a parking lot cut heat stress there by about 9 %",
+ "Experiment 2: cool pavement makes the surface about 9 °C cooler...",
+ "...but raises pedestrian heat stress by about 8 % through reflected sunlight",
+ "The optimizer spends $6,000 on 12 trees and cuts heat stress near them by about 6 %",
+ "+2 °C of climate warming raises heat stress across the block by about 16 %",
+ "One HTML file, no libraries, works offline, with honest limits and next steps"
+]
